@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Academy;
 use App\Models\Course;
 use Illuminate\Http\Request;
+use App\Models\Student;
 
 class CourseController extends Controller
 {
@@ -139,5 +140,62 @@ class CourseController extends Controller
         $students = $course->students()->get();
 
         return response()->json($students, 200);
+    }
+
+    /**
+     * Matricular un estudiante en un curso.
+     */
+    public function enrollStudent(Request $request, Course $course)
+    {
+        $this->authorize('manageStudents', $course);
+
+        $validated = $request->validate([
+            'student_id' => 'required|integer|exists:students,id',
+        ]);
+
+        $studentId = $validated['student_id'];
+
+        // Comprobamos si el estudiante ya está matriculado.
+        if ($course->students()->where('student_id', $studentId)->exists()) {
+            return response()->json([
+                'message' => 'This student is already enrolled in this course.',
+            ], 409);
+        }
+
+        // Comprobamos que el curso no haya alcanzado su capacidad.
+        if ($course->students()->count() >= $course->capacity) {
+            return response()->json([
+                'message' => 'This course has reached its maximum capacity.',
+            ], 409);
+        }
+
+        // Creamos la matrícula en la tabla intermedia.
+        $course->students()->attach($studentId);
+
+        return response()->json([
+            'message' => 'Student enrolled successfully.',
+            'student_id' => $studentId,
+            'course_id' => $course->id,
+        ], 201);
+    }
+
+    /**
+     * Desmatricular un estudiante de un curso.
+     */
+    public function unenrollStudent(Course $course, Student $student)
+    {
+        $this->authorize('manageStudents', $course);
+
+        // Comprobamos que el estudiante esté matriculado.
+        if (!$course->students()->where('student_id', $student->id)->exists()) {
+            return response()->json([
+                'message' => 'This student is not enrolled in this course.',
+            ], 404);
+        }
+
+        // Eliminamos únicamente la matrícula.
+        $course->students()->detach($student->id);
+
+        return response()->noContent();
     }
 }

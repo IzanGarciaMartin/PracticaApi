@@ -35,4 +35,8 @@ Route::middleware('auth:sanctum')->group(function () {
         '/course/{course}/students',
         [CourseController::class, 'students']
     );
+
+    //Gestión de las matrículas de los estudiantes
+    Route::post('/course/{course}/students', [CourseController::class, 'enrollStudent']);
+    Route::delete('/course/{course}/students/{student}', [CourseController::class, 'unenrollStudent']);
 });

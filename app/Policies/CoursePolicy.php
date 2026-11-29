@@ -56,4 +56,13 @@ class CoursePolicy
         return $user->id === $course->academy->user_id
             || $user->isAdmin();
     }
+
+    /**
+     * Determine whether the user can manage course students.
+     */
+    public function manageStudents(User $user, Course $course): bool
+    {
+        return $user->id === $course->academy->user_id
+            || $user->isAdmin();
+    }
 }
