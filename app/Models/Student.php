@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable([
@@ -16,6 +17,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Student extends Model
 {
     /**
+     * Get the user that created the student.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
      * Get the courses in which the student is enrolled.
      */
     public function courses(): BelongsToMany
@@ -23,9 +32,5 @@ class Student extends Model
         return $this->belongsToMany(Course::class)
             ->withPivot('enrolled_at')
             ->withTimestamps();
-    }
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
     }
 }
