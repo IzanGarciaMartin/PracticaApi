@@ -1,58 +1,265 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Academias API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST desarrollada con **Laravel** para la gestión de academias, cursos, estudiantes y matrículas.
 
-## About Laravel
+El proyecto permite administrar academias y sus cursos, gestionar estudiantes y controlar las matriculaciones mediante autenticación y autorización de usuarios.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tecnologías utilizadas
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Laravel
+- PHP
+- MySQL
+- Laravel Sanctum
+- Docker y Laravel Sail
+- Postman
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Funcionalidades
 
-## Learning Laravel
+### Autenticación
+- Registro de usuarios.
+- Inicio de sesión.
+- Cierre de sesión.
+- Autenticación mediante tokens Bearer con Laravel Sanctum.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Academias
+- Crear, consultar, actualizar y eliminar academias.
+- Asociación de academias con su usuario propietario.
+- Control de permisos para propietarios y administradores.
+- Restricción de eliminación cuando una academia tiene cursos asociados.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Cursos
+- Crear y gestionar cursos asociados a academias.
+- Validación de fechas y capacidad.
+- Consulta de cursos por academia.
+- Control de permisos sobre los cursos.
+- Restricción de eliminación cuando existen estudiantes matriculados.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Estudiantes
+- Crear, consultar, actualizar y eliminar estudiantes.
+- Asociación de estudiantes con el usuario que los registra.
+- Consulta de estudiantes según los permisos del usuario.
+- Validación de datos personales y correo electrónico.
+- Restricción de eliminación cuando existen matrículas.
 
-## Agentic Development
+### Matrículas
+- Matricular estudiantes en cursos.
+- Consultar estudiantes matriculados en un curso.
+- Dar de baja estudiantes de un curso.
+- Control de matrículas duplicadas.
+- Control de capacidad máxima del curso.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalación y configuración
+
+### Requisitos
+
+- PHP y Composer.
+- Docker.
+- Git.
+
+### 1. Clonar o descomprimir el proyecto
+
+Si se utiliza Git:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <URL_DEL_REPOSITORIO>
+cd academias-api
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Si se entrega como archivo comprimido, descomprimirlo y acceder a la carpeta del proyecto.
 
-## Contributing
+### 2. Instalar dependencias
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+```
 
-## Code of Conduct
+### 3. Configurar el archivo de entorno
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Copiar el archivo de ejemplo:
 
-## Security Vulnerabilities
+```bash
+cp .env.example .env
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Configurar las variables de conexión a la base de datos y la aplicación según el entorno local.
 
-## License
+### 4. Generar la clave de Laravel
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+./vendor/bin/sail artisan key:generate
+```
+
+### 5. Iniciar los contenedores
+
+```bash
+./vendor/bin/sail up -d
+```
+
+### 6. Ejecutar migraciones y seeders
+
+```bash
+./vendor/bin/sail artisan migrate --seed
+```
+
+Este comando crea las tablas de la base de datos y carga los datos iniciales de prueba.
+
+> Para recrear completamente la base de datos desde cero, se puede utilizar `migrate:fresh --seed`. Este comando elimina previamente todas las tablas existentes.
+
+## Usuarios de prueba
+
+Los seeders crean usuarios para comprobar los distintos permisos de la API.
+
+| Rol | Email | Contraseña |
+|---|---|---|
+| Administrador | admin@academiasapi.com | Admin12345 |
+| Usuario 1 | usuario1@academiasapi.com | User12345 |
+| Usuario 2 | usuario2@academiasapi.com | User12345 |
+
+Los usuarios de prueba disponen de academias, cursos y estudiantes asociados para facilitar las comprobaciones.
+
+## Uso de la API
+
+La API utiliza JSON para las peticiones y respuestas.
+
+URL base local:
+
+```text
+http://localhost:8000/api
+```
+
+Para las rutas protegidas se debe enviar el token de autenticación en la cabecera:
+
+```http
+Authorization: Bearer <TOKEN>
+Accept: application/json
+```
+
+## Endpoints principales
+
+### Autenticación
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/register` | Registrar usuario |
+| POST | `/login` | Iniciar sesión |
+| POST | `/logout` | Cerrar sesión |
+
+### Academias
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/academies` | Listar academias |
+| POST | `/academies` | Crear academia |
+| GET | `/academies/{academy}` | Consultar academia |
+| PUT/PATCH | `/academies/{academy}` | Actualizar academia |
+| DELETE | `/academies/{academy}` | Eliminar academia |
+
+### Cursos
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/courses` | Listar cursos |
+| POST | `/courses` | Crear curso |
+| GET | `/courses/{course}` | Consultar curso |
+| PUT/PATCH | `/courses/{course}` | Actualizar curso |
+| DELETE | `/courses/{course}` | Eliminar curso |
+| GET | `/academy/{academy}/courses` | Consultar cursos de una academia |
+
+### Estudiantes
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/students` | Listar estudiantes |
+| POST | `/students` | Crear estudiante |
+| GET | `/students/{student}` | Consultar estudiante |
+| PUT/PATCH | `/students/{student}` | Actualizar estudiante |
+| DELETE | `/students/{student}` | Eliminar estudiante |
+
+### Matrículas
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/course/{course}/students` | Consultar estudiantes matriculados |
+| POST | `/course/{course}/students` | Matricular estudiante |
+| DELETE | `/course/{course}/students/{student}` | Dar de baja estudiante |
+
+Las rutas de academias, cursos y estudiantes requieren autenticación, excepto el registro, el inicio de sesión y la consulta pública de cursos por academia.
+
+## Autorización y permisos
+
+La API utiliza Policies de Laravel para controlar el acceso a los recursos.
+
+- Los usuarios pueden gestionar sus propias academias.
+- Los propietarios de academias pueden gestionar sus cursos.
+- Los usuarios pueden gestionar los estudiantes que han registrado.
+- Los propietarios de academias pueden consultar y gestionar los estudiantes matriculados en sus cursos.
+- Los administradores tienen permisos adicionales para gestionar los recursos.
+
+Las operaciones no permitidas devuelven una respuesta HTTP `403 Forbidden`.
+
+## Pruebas con Postman
+
+Dentro de la carpeta `postman/` se incluyen los archivos necesarios para ejecutar la batería de pruebas:
+
+- `Academias_API_Bateria.postman_collection.json`
+- `Academias_API_Local.postman_environment.json`
+
+### Cómo ejecutar las pruebas
+
+1. Abrir Postman.
+2. Importar la colección y el entorno.
+3. Seleccionar el entorno `Academias API - Local`.
+4. Comprobar que la variable `baseUrl` contiene:
+
+   ```text
+   http://localhost:8000/api
+   ```
+
+5. Ejecutar la colección completa.
+
+La colección realiza pruebas de autenticación, operaciones CRUD, validaciones, permisos, matrículas, restricciones de capacidad y errores esperados.
+
+## Códigos de respuesta
+
+La API utiliza códigos HTTP para indicar el resultado de las operaciones, entre ellos:
+
+| Código | Significado |
+|---|---|
+| 200 | Operación correcta |
+| 201 | Recurso creado |
+| 204 | Operación completada sin contenido |
+| 401 | No autenticado |
+| 403 | No autorizado |
+| 404 | Recurso no encontrado |
+| 409 | Conflicto con el estado del recurso |
+| 422 | Error de validación |
+
+## Estructura del proyecto
+
+```text
+academias-api/
+├── app/
+│   ├── Http/
+│   │   └── Controllers/
+│   ├── Models/
+│   └── Policies/
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── routes/
+│   └── api.php
+├── tests/
+├── postman/
+│   ├── Academias_API_Bateria.postman_collection.json
+│   └── Academias_API_Local.postman_environment.json
+├── .env.example
+├── artisan
+├── composer.json
+└── composer.lock
+```
+
+## Autor
+
+Proyecto académico desarrollado para el ciclo formativo de Desarrollo de Aplicaciones Web (DAW).
+
+**Academias API — Laravel REST API**
